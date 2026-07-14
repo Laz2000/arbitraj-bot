@@ -2,6 +2,16 @@ import os
 import asyncio
 import ccxt.async_support as ccxt
 import requests
+from http.server import SimpleHTTPRequestHandler
+from socketserver import TCPServer
+import threading
+
+# Render.com bepul servisi o'chib qolmasligi uchun kichik "tiriklik" porti
+def run_dummy_server():
+    port = int(os.getenv("PORT", 8080))
+    server = TCPServer(("0.0.0.0", port), SimpleHTTPRequestHandler)
+    print(f"Dummy server {port}-portda ishlamoqda...")
+    server.serve_forever()
 
 # Server muhitidan maxfiy kalitlarni o'qib olish
 TOKEN = os.getenv("TELEGRAM_TOKEN")
@@ -69,5 +79,8 @@ async def start_scanning():
         await asyncio.sleep(3) # Har 3 soniyada bir bozorni qayta tekshiradi
 
 if __name__ == "__main__":
+    # Dummy serverni alohida oqimda ishga tushiramiz (Render talabi uchun)
+    threading.Thread(target=run_dummy_server, daemon=True).start()
+    # Asosiy skaner botni ishga tushiramiz
     asyncio.run(start_scanning())
-  
+    
